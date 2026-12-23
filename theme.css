@@ -10058,3 +10058,39 @@ body::after {
   background-size: 100% 100%, 100% 100% !important;
   background-repeat: repeat, no-repeat !important;
 }
+
+
+/* --------------------------------------------------------------------------- */
+/* Hazard contrast fixes — dark queue drawer and top nav on the rescue unit    */
+/* --------------------------------------------------------------------------- */
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] {
+  background-color: var(--rg-panel) !important;
+  background-image: var(--rg-brushed),
+    linear-gradient(180deg, var(--rg-face-hi) 0%, var(--rg-panel) 20%, var(--rg-panel) 100%) !important;
+  color: var(--rg-ink) !important;
+}
+
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] header,
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] h1,
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] h2,
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] h3 {
+  color: var(--rg-ink) !important;
+  text-shadow: none !important;
+}
+
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] [data-queue-row] > button > span > span:first-child {
+  color: var(--rg-ink) !important;
+}
+
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] [data-queue-row] > button > span > span + span,
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] .queue-duration {
+  color: var(--rg-ink-2) !important;
+}
+
+:root[data-lw-theme-variant="hazard"] [data-lw="queue-panel"] [data-queue-row]::before {
+  color: var(--rg-ink-3) !important;
+}
+
+:root[data-lw-theme-variant="hazard"] [data-lw="sidebar"] {
+  color: var(--rg-stencil) !important;
+}
