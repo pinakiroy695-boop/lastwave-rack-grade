@@ -126,16 +126,16 @@
       ]
     },
     {
-      "id": "hazard",
-      "name": "Hazard (Rescue)",
+      "id": "copper",
+      "name": "Copper (Foundry)",
       "swatch": [
-        "#0d0d0b",
-        "#e2b021",
-        "#ff7a1f"
+        "#120d09",
+        "#2b2018",
+        "#e08a3c"
       ]
     }
   ],
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-24",
   "entry": "theme.css",
   "script": "theme.js"
 }

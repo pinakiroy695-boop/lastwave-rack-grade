@@ -209,7 +209,7 @@ var rgSolid = function (body) {
   );
 };
 
-var rgSpeaker = '<path d="M4 9h4l4-3v12l-4-3H4z"/>';
+var rgSpeaker = 'M4 9h4l4-3v12l-4-3H4z';
 
 var RG_ICONS = {
   /* transport */
@@ -233,8 +233,8 @@ var RG_ICONS = {
   lyrics: rgStroke('<path d="M4 6h16"/><path d="M4 10.5h12"/><path d="M4 15h16"/><path d="M4 19.5h8"/>'),
   search: rgStroke('<circle cx="10.5" cy="10.5" r="5.5"/><path d="M14.8 14.8L21 21"/>'),
   home: rgStroke('<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>'),
-  library: rgStroke('<path d="M4 4v16"/><path d="M8 4v16"/><path d="M12 4v16"/><path d="M16 5l4 15"/>'),
-  stats: rgStroke('<path d="M4 20V12"/><path d="M9 20V5"/><path d="M14 20v-5"/><path d="M19 20V9"/>'),
+  library: rgStroke('<path d="M3 6h6l2 3h10v10H3z"/><path d="M7 12h10"/>'),
+  stats: rgStroke('<path d="M3 12h4l3-7 4 14 3-7h4"/>'),
   settings: rgStroke('<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><rect x="7" y="4" width="3" height="4" fill="currentColor" stroke="none"/><rect x="14" y="10" width="3" height="4" fill="currentColor" stroke="none"/><rect x="9" y="16" width="3" height="4" fill="currentColor" stroke="none"/>'),
   playlists: rgStroke('<path d="M4 6h10"/><path d="M4 11h10"/><path d="M4 16h6"/><path d="M15 11l5 3-5 3z" fill="currentColor" stroke="none"/>'),
   podcast: rgStroke('<rect x="9.5" y="4" width="5" height="9" rx="2"/><path d="M6 11a6 6 0 0012 0"/><path d="M12 17v3"/><path d="M8.5 20h7"/>'),
@@ -1286,10 +1286,10 @@ function rgMountDeck(container) {
   }
 
   function drawBars(live) {
-    var leftPad = 28;
-    var rightPad = 8;
-    var base = sh - 20;
-    var top = 12;
+    var leftPad = 38;
+    var rightPad = 12;
+    var top = 22;
+    var base = sh - 28;
     var usable = base - top;
     var usableW = sw - leftPad - rightPad;
     if (usable < 12 || usableW < 24) return;
@@ -1302,48 +1302,60 @@ function rgMountDeck(container) {
     var litColor = pal.lcdInk || pal.accent;
     var dimColor = pal.lcdDim || pal.accentLo;
     var redColor = pal.vuRed || "#d94520";
+    var ink = "rgba(242,238,229,";
 
-    // dB scale markings on left margin
-    sctx.fillStyle = "rgba(242,238,229,0.32)";
+    /* Level scale: etched reference lines, dB marks and one plain unit label. */
     sctx.font = "600 10px " + pal.mono;
     sctx.textAlign = "right";
     sctx.textBaseline = "middle";
+    sctx.fillStyle = ink + "0.52)";
+    sctx.fillText("dB", 5, top - 9);
+    sctx.textAlign = "right";
+    sctx.fillText("Hz", sw - 6, top - 9);
     var dbMarks = [
-      { label: "0dB", frac: 0.96 },
-      { label: "-6", frac: 0.68 },
-      { label: "-12", frac: 0.42 },
-      { label: "-24", frac: 0.16 }
+      { label: "0", frac: 0.95 },
+      { label: "-6", frac: 0.74 },
+      { label: "-12", frac: 0.54 },
+      { label: "-24", frac: 0.3 },
+      { label: "-36", frac: 0.12 }
     ];
     for (var d = 0; d < dbMarks.length; d++) {
-      var dy = base - dbMarks[d].frac * usable;
-      sctx.fillText(dbMarks[d].label, leftPad - 5, dy);
+      var dy = Math.round(base - dbMarks[d].frac * usable);
+      sctx.fillStyle = ink + "0.085)";
+      sctx.fillRect(leftPad, dy, usableW, 1);
+      sctx.fillStyle = ink + "0.5)";
+      sctx.fillRect(leftPad - 4, dy, 4, 1);
+      sctx.fillStyle = ink + "0.6)";
+      sctx.fillText(dbMarks[d].label, leftPad - 7, dy);
     }
-    sctx.textAlign = "start";
 
-    // Frequency scale markings along bottom bezel
+    /* Frequency scale along the baseline: tick marks and Hertz labels. */
     var hzMarks = [
       { label: "40", frac: 0.04 },
       { label: "120", frac: 0.22 },
       { label: "500", frac: 0.44 },
       { label: "2k", frac: 0.68 },
-      { label: "8k", frac: 0.88 },
-      { label: "16k", frac: 0.98 }
+      { label: "8k", frac: 0.88 }
     ];
-    sctx.fillStyle = "rgba(242,238,229,0.34)";
-    sctx.font = "600 10px " + pal.mono;
+    sctx.fillStyle = ink + "0.16)";
+    sctx.fillRect(leftPad, base + 1, usableW, 1);
+    sctx.font = "600 10.5px " + pal.mono;
     sctx.textAlign = "center";
     sctx.textBaseline = "top";
     for (var h = 0; h < hzMarks.length; h++) {
       var hx = leftPad + hzMarks[h].frac * usableW;
-      sctx.fillRect(Math.round(hx), base + 2, 1, 3);
-      sctx.fillText(hzMarks[h].label, hx, base + 6);
+      sctx.fillStyle = ink + "0.55)";
+      sctx.fillRect(Math.round(hx), base + 1, 1, 4);
+      sctx.fillStyle = ink + "0.64)";
+      sctx.fillText(hzMarks[h].label, hx, base + 7);
     }
     sctx.textAlign = "start";
+    sctx.textBaseline = "middle";
 
     // Unlit ghost LED matrix + active phosphor segments
     for (var i = 0; i < bands; i++) {
       var v = live ? sampleBin(i) : 0;
-      peaks[i] = Math.max(v, (peaks[i] || 0) - 0.015);
+      peaks[i] = Math.max(v, (peaks[i] || 0) - 0.014);
       if (peaks[i] < 0.01) peaks[i] = 0;
       glow[i] = Math.max(v, (glow[i] || 0) * 0.9);
       if (glow[i] < 0.012) glow[i] = 0;
@@ -1353,14 +1365,14 @@ function rgMountDeck(container) {
       // Phosphor afterglow: a faint column lingers where the bar just was.
       if (live && glow[i] > 0.02) {
         sctx.save();
-        sctx.globalAlpha = 0.09;
+        sctx.globalAlpha = 0.08;
         sctx.fillStyle = litColor;
         sctx.fillRect(x, base - glow[i] * usable, bw, glow[i] * usable);
         sctx.restore();
       }
 
       // Ghost segments so the hardware matrix reads as physical LEDs
-      sctx.fillStyle = "rgba(255,255,255,0.045)";
+      sctx.fillStyle = "rgba(255,255,255,0.055)";
       for (var g = 0; g < maxBlocks; g++) {
         sctx.fillRect(x, base - (g + 1) * step, bw, seg);
       }
@@ -1368,9 +1380,9 @@ function rgMountDeck(container) {
       for (var s = 0; s < blocks; s++) {
         var rel = s / Math.max(1, maxBlocks - 1);
         sctx.fillStyle =
-          rel > 0.85
+          rel > 0.86
             ? redColor
-            : rel > 0.62
+            : rel > 0.55
               ? litColor
               : s === blocks - 1
                 ? pal.cream
@@ -1381,10 +1393,13 @@ function rgMountDeck(container) {
         sctx.fillRect(x, base - (s + 1) * step, bw, 0.8);
       }
 
+      // Peak-hold cap with a shadow notch so it reads as a separate cursor.
       if (peaks[i] > 0.02) {
         var py = Math.max(top - 2, base - peaks[i] * usable - 3);
         sctx.fillStyle = peaks[i] > 0.86 ? redColor : pal.cream;
         sctx.fillRect(x, py, bw, 2);
+        sctx.fillStyle = "rgba(0,0,0,0.4)";
+        sctx.fillRect(x, py + 2, bw, 1);
       }
     }
   }
@@ -2054,7 +2069,7 @@ try {
         id: "rack-grade-test-bench-nav",
         label: "Test Bench",
         route: RG_BENCH_ROUTE,
-        icon: "visualizer"
+        icon: "gauge"
       },
       pluginId
     );
@@ -2062,24 +2077,7 @@ try {
   }
 } catch (e) {}
 
-try {
-  if (LastWave && LastWave.ui && typeof LastWave.ui.registerPlayerBarControl === "function") {
-    var rgOffDeckBar = LastWave.ui.registerPlayerBarControl(
-      {
-        id: "rg-test-bench",
-        label: "Test Bench",
-        icon: "visualizer",
-        onClick: function () {
-          try {
-            LastWave.nav.navigate(RG_BENCH_ROUTE);
-          } catch (e) {}
-        }
-      },
-      pluginId
-    );
-    if (typeof rgOffDeckBar === "function") rgCleanups.push(rgOffDeckBar);
-  }
-} catch (e) {}
+/* The Test Bench lives in the top navigation strip; no extra dock button. */
 
 /* ---- Horizontal navigation strip: wheel scrolls the row sideways -------- */
 
