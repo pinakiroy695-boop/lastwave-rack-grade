@@ -1,12 +1,12 @@
 /* ============================================================================
-   RACK GRADE 3.1.0 — theme script for LastWave (apiVersion 1)
+   RACK GRADE 3.5.0 — theme script for LastWave (apiVersion 1)
    ----------------------------------------------------------------------------
    Runs as a function body: LastWave and pluginId are in scope; the final
    `return` is the theme cleanup. CSS does the visual work. This script adds:
      · the 56-glyph geometric icon pack
      · the Stardos Stencil + Barlow Semi Condensed + IBM Plex Mono webfont link (#rack-grade-fonts)
      · the paper VU plate in the player bar (#rg-dock-vu)
-     · the horizontal navigation strip made from the native sidebar
+     · the Test Bench key in the player bar
      · the Test Bench deck page (/app/test-bench) with VU, analyser and custom queue
      · the Rack Grade Mini card in the mini-player window (#rg-mini)
    Every host API is feature-detected and wrapped in try/catch. No app region
@@ -572,6 +572,10 @@ function rgMountDockVu() {
   if (rgDockCleanup) {
     var mounted = document.getElementById(RG_DOCK_ID);
     if (mounted && mounted.parentNode === bar) return true;
+    /* The app re-rendered the bar: drop the old listeners, then remount. */
+    try {
+      rgDockCleanup();
+    } catch (e) {}
   }
   var old = document.getElementById(RG_DOCK_ID);
   if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -721,6 +725,8 @@ function rgMountDockVu() {
         dirty = true;
         draw();
         schedule();
+        var bar = document.querySelector('[data-lw="player-bar"]');
+        if (bar && !document.getElementById(RG_DOCK_ID)) rgTryMountDock();
       });
     }
   } catch (e) {}
@@ -747,24 +753,20 @@ var rgTryMountDock = function () {
   } catch (e) {
     ok = false;
   }
-  if (ok && rgDockRetry) {
-    clearInterval(rgDockRetry);
-    rgDockRetry = 0;
-  }
+  return ok;
 };
 
 try {
   rgTryMountDock();
-  if (!rgDockCleanup) {
-    rgDockRetry = setInterval(function () {
-      rgDockTries += 1;
-      rgTryMountDock();
-      if (rgDockTries > 60 && rgDockRetry) {
-        clearInterval(rgDockRetry);
-        rgDockRetry = 0;
-      }
-    }, 500);
-  }
+  /* Keep watch: the app can rebuild the player bar on mini-player toggle or
+     variant change, which drops the VU plate. Remount it when it is gone. */
+  rgDockRetry = setInterval(function () {
+    if (rgDisposed) return;
+    var bar = document.querySelector('[data-lw="player-bar"]');
+    if (!bar) return;
+    var el = document.getElementById(RG_DOCK_ID);
+    if (!el || el.parentNode !== bar) rgTryMountDock();
+  }, 500);
 } catch (e) {}
 
 rgCleanups.push(function () {
@@ -2094,51 +2096,6 @@ try {
     );
     if (typeof rgOffDeckBar === "function") rgCleanups.push(rgOffDeckBar);
   }
-} catch (e) {}
-
-/* ---- Horizontal navigation strip: wheel scrolls the row sideways -------- */
-
-try {
-  var rgStripEl = null;
-  var rgStripFn = null;
-  var rgDetachStrip = function () {
-    if (rgStripEl && rgStripFn) {
-      try {
-        rgStripEl.removeEventListener("wheel", rgStripFn);
-      } catch (e) {}
-    }
-    rgStripEl = null;
-    rgStripFn = null;
-  };
-  var rgMountStripWheel = function () {
-    if (rgDisposed) return;
-    var sb = document.querySelector('[data-lw="sidebar"]');
-    if (!sb) return;
-    if (rgStripEl === sb && sb.isConnected) return;
-    rgDetachStrip();
-    rgStripEl = sb;
-    rgStripFn = function (e) {
-      if (!sb.isConnected) return;
-      if (sb.scrollWidth <= sb.clientWidth + 1) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      sb.scrollLeft += e.deltaY;
-      e.preventDefault();
-    };
-    sb.addEventListener("wheel", rgStripFn, { passive: false });
-  };
-  rgMountStripWheel();
-  var rgStripTimer = setInterval(function () {
-    if (rgDisposed) return;
-    rgMountStripWheel();
-    if (!document.querySelector('[data-lw="sidebar"]')) rgDetachStrip();
-  }, 800);
-  rgCleanups.push(function () {
-    if (rgStripTimer) {
-      clearInterval(rgStripTimer);
-      rgStripTimer = 0;
-    }
-    rgDetachStrip();
-  });
 } catch (e) {}
 
 
