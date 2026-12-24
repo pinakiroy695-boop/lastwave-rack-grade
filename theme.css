@@ -12087,11 +12087,6 @@ body::after {
   border: 0 !important;
 }
 
-/* No extra visualizer key in the player bar. */
-:root:root [data-lw="player-bar"] .dock-right > .dock-glyph[aria-label="Test Bench"] {
-  display: none !important;
-}
-
 /* Volume slider readout stays inside the console deck, under the slider. */
 [data-lw="player-bar"] .dock-vol-slider .dock-seek-tooltip {
   top: auto !important;

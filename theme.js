@@ -2077,7 +2077,24 @@ try {
   }
 } catch (e) {}
 
-/* The Test Bench lives in the top navigation strip; no extra dock button. */
+try {
+  if (LastWave && LastWave.ui && typeof LastWave.ui.registerPlayerBarControl === "function") {
+    var rgOffDeckBar = LastWave.ui.registerPlayerBarControl(
+      {
+        id: "rg-test-bench",
+        label: "Test Bench",
+        icon: "gauge",
+        onClick: function () {
+          try {
+            LastWave.nav.navigate(RG_BENCH_ROUTE);
+          } catch (e) {}
+        }
+      },
+      pluginId
+    );
+    if (typeof rgOffDeckBar === "function") rgCleanups.push(rgOffDeckBar);
+  }
+} catch (e) {}
 
 /* ---- Horizontal navigation strip: wheel scrolls the row sideways -------- */
 
