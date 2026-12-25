@@ -2261,6 +2261,48 @@ try {
   if (window.console && console.warn) console.warn("[rack-grade] backdrop skipped:", e);
 }
 
+/* ---- Theme-switch background guard: no white flash ---------------------- */
+
+var RG_GUARD_KEY = "__rgBgGuardTimer";
+
+function rgPaintBaseBackground() {
+  try {
+    var cs = getComputedStyle(document.documentElement);
+    var bg = String(cs.getPropertyValue("--rg-bg") || "").trim() || "#0c0f0a";
+    document.documentElement.style.backgroundColor = bg;
+    if (document.body) document.body.style.backgroundColor = bg;
+  } catch (e) {}
+}
+
+try {
+  if (window[RG_GUARD_KEY]) {
+    clearTimeout(window[RG_GUARD_KEY]);
+    window[RG_GUARD_KEY] = 0;
+  }
+  rgPaintBaseBackground();
+  var rgGuardOff = null;
+  if (LastWave.theme && typeof LastWave.theme.onVariantChange === "function") {
+    rgGuardOff = LastWave.theme.onVariantChange(function () {
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(rgPaintBaseBackground);
+      else rgPaintBaseBackground();
+    });
+  }
+  rgCleanups.push(function () {
+    if (typeof rgGuardOff === "function") rgGuardOff();
+    rgPaintBaseBackground();
+    try {
+      if (window[RG_GUARD_KEY]) clearTimeout(window[RG_GUARD_KEY]);
+      window[RG_GUARD_KEY] = setTimeout(function () {
+        try {
+          document.documentElement.style.removeProperty("background-color");
+          if (document.body) document.body.style.removeProperty("background-color");
+        } catch (e) {}
+        window[RG_GUARD_KEY] = 0;
+      }, 1200);
+    } catch (e) {}
+  });
+} catch (e) {}
+
 /* ---- Theme cleanup ------------------------------------------------------ */
 
 return function cleanupRackGrade() {
