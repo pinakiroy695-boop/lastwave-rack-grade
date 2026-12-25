@@ -1,5 +1,5 @@
 /* ============================================================================
-   RACK GRADE 3.5.0 — theme script for LastWave (apiVersion 1)
+   RACK GRADE 3.5.1 — theme script for LastWave (apiVersion 1)
    ----------------------------------------------------------------------------
    Runs as a function body: LastWave and pluginId are in scope; the final
    `return` is the theme cleanup. CSS does the visual work. This script adds:
